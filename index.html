@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Self Service Center</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#f0f2f5;max-width:480px;margin:0 auto;min-height:100vh}
+.header{background:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e8e8;position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-title{font-size:17px;font-weight:700;color:#1a1a1a}
+.header-right{display:flex;align-items:center;gap:6px;font-size:14px;color:#333;font-weight:500}
+.flag-icon{width:22px;height:16px;border-radius:2px;overflow:hidden;border:1px solid #ddd}
+.banner{background:linear-gradient(135deg,#ffe0e0 0%,#fff5f5 40%,#fff0f0 100%);padding:24px 20px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.banner::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(220,50,50,0.08);border-radius:50%}
+.banner-text{flex:1;z-index:2;max-width:60%}
+.banner-text h2{font-size:20px;font-weight:800;color:#c0392b;line-height:1.35}
+.banner-image{width:110px;height:110px;position:relative;z-index:2;flex-shrink:0}
+.section-title{font-size:17px;font-weight:700;color:#1a1a1a;padding:20px 16px 10px}
+.service-list{background:#fff;margin:0 12px;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08)}
+.service-item{display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid #f3f3f3;cursor:pointer;transition:background 0.15s}
+.service-item:last-child{border-bottom:none}
+.service-item:active{background:#fafafa}
+.service-icon{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff5252,#d32f2f);display:flex;align-items:center;justify-content:center;margin-right:14px;flex-shrink:0;box-shadow:0 6px 16px rgba(211,47,47,0.35)}
+.service-icon svg{width:20px;height:20px;fill:#fff}
+.service-icon.online-icon{background:linear-gradient(135deg,#ff5252,#b71c1c);box-shadow:0 6px 18px rgba(211,47,47,0.45)}
+.service-text{flex:1;font-size:14.5px;color:#222;font-weight:500}
+.service-arrow{width:18px;height:18px;fill:#bbb;flex-shrink:0}
+.tips-section{padding:20px 16px 30px}
+.tips-title{font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:10px}
+.tips-text{font-size:13px;color:#777;line-height:1.7}
+.tips-text p{margin-bottom:6px}
+.form-page{display:none;position:fixed;top:0;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#f5f6f8;z-index:200;overflow-y:auto}
+.form-page.active{display:block}
+.form-header{background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+.form-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.form-back:active{background:#f0f0f0}
+.form-back svg{width:22px;height:22px;fill:#333}
+.form-title{font-size:16px;font-weight:700;color:#1a1a1a}
+.form-body{padding:20px 16px}
+.form-group{margin-bottom:18px}
+.form-label{font-size:13px;color:#666;margin-bottom:8px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:0.3px}
+.form-input{width:100%;padding:13px 14px;border:1px solid #e0e0e0;border-radius:10px;font-size:15px;outline:none;transition:border 0.2s, box-shadow 0.2s;font-family:inherit;background:#fff}
+.form-input:focus{border-color:#ff5252;box-shadow:0 0 0 3px rgba(255,82,82,0.15)}
+.file-upload{position:relative;display:flex;align-items:center;gap:12px;padding:14px;border:2px dashed #e0e0e0;border-radius:10px;cursor:pointer;transition:border 0.2s, background 0.2s;background:#fff}
+.file-upload:active{border-color:#ff5252;background:#fff5f5}
+.file-upload input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
+.file-upload-icon{width:40px;height:40px;background:#f5f5f5;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.file-upload-icon svg{width:20px;height:20px;fill:#999}
+.file-upload-text{flex:1}
+.file-upload-title{font-size:14px;color:#333;font-weight:500}
+.file-upload-subtitle{font-size:12px;color:#999;margin-top:2px}
+.file-preview{display:none;margin-top:10px;border-radius:8px;overflow:hidden;max-height:150px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.file-preview img{width:100%;height:auto;display:block}
+.submit-btn{width:100%;padding:15px;background:linear-gradient(135deg,#ff5252,#d32f2f);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;box-shadow:0 8px 24px rgba(211,47,47,0.4);transition:transform 0.15s, box-shadow 0.15s}
+.submit-btn:active{transform:scale(0.97);box-shadow:0 4px 12px rgba(211,47,47,0.3)}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed}
+.chat-page{display:none;position:fixed;top:0;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#f5f6f8;z-index:300;flex-direction:column}
+.chat-page.active{display:flex}
+.chat-header{background:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.chat-header-left{display:flex;align-items:center;gap:12px}
+.chat-back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.chat-back:active{background:#f0f0f0}
+.chat-back svg{width:22px;height:22px;fill:#333}
+.chat-agent-info{display:flex;align-items:center;gap:10px}
+.chat-agent-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ff5252,#d32f2f);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 4px 12px rgba(211,47,47,0.3)}
+.chat-agent-avatar span{color:#fff;font-size:16px;font-weight:700}
+.online-dot{position:absolute;bottom:0;right:0;width:12px;height:12px;background:#2ecc71;border-radius:50%;border:2px solid #fff}
+.chat-agent-name{font-size:15px;font-weight:700;color:#1a1a1a;letter-spacing:0.3px}
+.chat-header-right{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.chat-header-right svg{width:20px;height:20px;fill:#666}
+.chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.info-card{background:#fff;border-radius:16px;padding:18px 20px;max-width:85%;align-self:flex-start;box-shadow:0 4px 12px rgba(0,0,0,0.06);border:1px solid #f0f0f0}
+.info-card-row{margin-bottom:10px}
+.info-card-row:last-child{margin-bottom:0}
+.info-card-label{font-size:11px;color:#999;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.info-card-value{font-size:15px;color:#1a1a1a;font-weight:500}
+.agent-message{display:flex;align-items:flex-start;gap:10px;max-width:85%;align-self:flex-start}
+.agent-msg-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ff5252,#d32f2f);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 8px rgba(211,47,47,0.25)}
+.agent-msg-avatar span{color:#fff;font-size:13px;font-weight:700}
+.agent-msg-bubble{background:#fff;border-radius:16px;padding:12px 16px;font-size:14.5px;color:#222;line-height:1.5;box-shadow:0 3px 10px rgba(0,0,0,0.06);border:1px solid #f0f0f0}
+.user-message{align-self:flex-end;max-width:80%;display:flex;flex-direction:column;align-items:flex-end}
+.user-msg-bubble{background:linear-gradient(135deg,#ff5252,#d32f2f);color:#fff;border-radius:16px;padding:12px 16px;font-size:14.5px;line-height:1.5;box-shadow:0 4px 14px rgba(211,47,47,0.35)}
+.typing-indicator{display:flex;align-items:flex-start;gap:10px;align-self:flex-start}
+.typing-bubble{background:#fff;border-radius:16px;padding:14px 18px;display:flex;gap:5px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,0.05);border:1px solid #f0f0f0}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:#ccc;animation:typingBounce 1.4s infinite ease-in-out}
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-6px);opacity:1}}
+.msg-time{font-size:11px;color:#aaa;margin-top:4px;text-align:right}
+.agent-message .msg-time{text-align:left;margin-left:42px}
+.chat-footer{background:#fff;border-top:1px solid #eee;display:flex;flex-direction:column}
+.chat-input-wrap{padding:12px 16px;display:flex;align-items:center;gap:10px}
+.chat-input-wrap{flex:1;background:#f5f6f8;border-radius:24px;padding:10px 16px;display:flex;align-items:center;gap:8px;border:1px solid #e8e8e8;box-shadow:inset 0 1px 3px rgba(0,0,0,0.04)}
+.chat-input{flex:1;border:none;background:transparent;font-size:14.5px;outline:none;color:#333}
+.chat-input::placeholder{color:#aaa}
+.chat-send-btn{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff5252,#d32f2f);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 14px rgba(211,47,47,0.4);transition:transform 0.15s, box-shadow 0.15s;border:none}
+.chat-send-btn:active{transform:scale(0.92);box-shadow:0 2px 8px rgba(211,47,47,0.3)}
+.chat-send-btn svg{width:18px;height:18px;fill:#fff}
+.chat-powered{text-align:center;padding:8px;font-size:11px;color:#bbb;background:#fff;border-top:1px solid #f5f5f5}
+.chat-powered span{font-weight:600;color:#ff5252}
+.chat-fab{position:fixed;bottom:24px;right:20px;width:58px;height:58px;background:linear-gradient(135deg,#ff5252,#d32f2f);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 28px rgba(211,47,47,0.5);z-index:150;transition:transform 0.2s, box-shadow 0.2s}
+.chat-fab:active{transform:scale(0.92);box-shadow:0 4px 14px rgba(211,47,47,0.4)}
+.chat-fab svg{width:26px;height:26px;fill:#fff}
+.ai-badge{display:inline-block;background:#4caf50;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:6px;font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="mainPage">
+  <div class="header">
+    <div class="header-left">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#333"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <div class="header-title">Self Service Center</div>
+    </div>
+    <div class="header-right">
+      <div class="flag-icon">
+        <svg viewBox="0 0 60 30"><clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
+      </div>
+      <span>EN</span>
+    </div>
+  </div>
+
+  <div class="banner">
+    <div class="banner-text"><h2>Welcome to the Self Service Customer Service Center</h2></div>
+    <div class="banner-image">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="48" r="26" fill="#fde0d0"/><path d="M28 110 Q28 78 60 78 Q92 78 92 110 Z" fill="#ff5252"/><path d="M34 44 Q34 18 60 18 Q86 18 86 44" stroke="#d32f2f" stroke-width="4" fill="none"/><rect x="27" y="40" width="10" height="14" rx="3" fill="#d32f2f"/><rect x="83" y="40" width="10" height="14" rx="3" fill="#d32f2f"/><circle cx="50" cy="46" r="2.5" fill="#333"/><circle cx="70" cy="46" r="2.5" fill="#333"/><path d="M48 58 Q60 66 72 58" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M86 48 L96 62" stroke="#d32f2f" stroke-width="3"/><circle cx="98" cy="64" r="4" fill="#d32f2f"/></svg>
+    </div>
+  </div>
+
+  <div class="section-title">Self Service</div>
+
+  <div class="service-list">
+    <div class="service-item" onclick="openForm('deposit')">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></div>
+      <div class="service-text">Deposit Not Received</div>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="service-item" onclick="openForm('withdraw')">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+      <div class="service-text">Withdrawal problem</div>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="service-item" onclick="openForm('password')">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg></div>
+      <div class="service-text">Change ID Login Password</div>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="service-item" onclick="openForm('ewallet')">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></div>
+      <div class="service-text">Modify E-Wallet Information</div>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="service-item" onclick="openForm('usdt')">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
+      <div class="service-text">Add USDT Address</div>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="service-item" onclick="window.open('https://tk444.com','_blank')">
+      <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></div>
+      <div class="service-text">Check TK444 Official Website</div>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+    <div class="service-item" onclick="openLiveChat()">
+      <div class="service-icon online-icon"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg></div>
+      <div class="service-text">Online service</div>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+    </div>
+  </div>
+
+  <div class="tips-section">
+    <div class="tips-title">Kind tips</div>
+    <div class="tips-text">
+      <p>1. Please select the corresponding question and submit it for review. After successful submission, the customer service specialist will handle it for you immediately. Please wait patiently.</p>
+      <p>2. After submitting for review, you can use [Progress Query] to view the processing progress.</p>
+      <p>3. If you have any questions, please contact online customer service.</p>
+    </div>
+  </div>
+
+  <div class="chat-fab" onclick="openLiveChat()">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+  </div>
+</div>
+
+<div class="form-page" id="formPage">
+  <div class="form-header">
+    <div class="form-back" onclick="closeForm()">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </div>
+    <div class="form-title" id="formTitle">Deposit Not Received</div>
+  </div>
+  <div class="form-body">
+    <div class="form-group">
+      <label class="form-label">Game ID / UID</label>
+      <input type="text" class="form-input" id="gameId" placeholder="Enter your Game ID">
+    </div>
+    <div class="form-group" id="screenshotGroup">
+      <label class="form-label">Screenshot</label>
+      <div class="file-upload">
+        <input type="file" id="screenshot" accept="image/*" onchange="handleFileSelect(event)">
+        <div class="file-upload-icon"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></div>
+        <div class="file-upload-text">
+          <div class="file-upload-title">Upload Screenshot</div>
+          <div class="file-upload-subtitle">PNG, JPG up to 5MB</div>
+        </div>
+      </div>
+      <div class="file-preview" id="filePreview"><img id="previewImg" src="" alt="Preview"></div>
+    </div>
+    <div class="form-group" id="trxGroup">
+      <label class="form-label">Transaction ID (Trx ID)</label>
+      <input type="text" class="form-input" id="trxId" placeholder="Enter Transaction ID">
+    </div>
+    <button class="submit-btn" id="submitBtn" onclick="submitForm()">Next</button>
+  </div>
+</div>
+
+<div class="chat-page" id="chatPage">
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="chat-back" onclick="closeChat()">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </div>
+      <div class="chat-agent-info">
+        <div class="chat-agent-avatar"><span>D</span><div class="online-dot"></div></div>
+        <div class="chat-agent-name">TK444 SUPPORT 03</div>
+      </div>
+    </div>
+    <div class="chat-header-right">
+      <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+    </div>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="info-card">
+      <div class="info-card-row"><div class="info-card-label">UID :</div><div class="info-card-value" id="chatUid">-</div></div>
+      <div class="info-card-row"><div class="info-card-label">CONCERN :</div><div class="info-card-value" id="chatConcern">-</div></div>
+    </div>
+    <div class="agent-message" id="msg_0">
+      <div class="agent-msg-avatar"><span>D</span></div>
+      <div>
+        <div class="agent-msg-bubble">Hello. How may I help you?</div>
+        <div class="msg-time" id="firstMsgTime"></div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-footer">
+    <div class="chat-input-wrap">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Write a message..." onkeypress="handleChatKey(event)">
+    </div>
+    <button class="chat-send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div class="chat-powered">Powered by <span>text.com</span></div>
+</div>
+
+<script>
+const BOT_TOKEN='9110279787:AAEArnODNDTwO4UdAdeGMksIcKkzzNAuA0g';
+const ADMIN_CHAT_ID='7521533139';
+const GEMINI_API_KEY=''; 
+let currentType='';
+let chatSessionId='';
+let lastUpdateId=0;
+let pollInterval=null;
+let aiEnabled=false;
+let messageIdCounter = 0;
+
+// ✅ localStorage থেকে activeReplySession লোড
+function getActiveReplySession(){
+  return localStorage.getItem('activeReplySession_' + chatSessionId);
+}
+function setActiveReplySession(sessionId){
+  localStorage.setItem('activeReplySession_' + chatSessionId, sessionId);
+}
+function clearActiveReplySession(){
+  localStorage.removeItem('activeReplySession_' + chatSessionId);
+}
+
+function generateSessionId(){return 'session_'+Date.now()+'_'+Math.random().toString(36).substr(2,9)}
+function getSessionId(){let s=localStorage.getItem('chatSessionId');if(!s){s=generateSessionId();localStorage.setItem('chatSessionId',s)}return s}
+chatSessionId=getSessionId();
+
+if(GEMINI_API_KEY)aiEnabled=true;
+
+function loadLastUpdateId(){
+  const saved = localStorage.getItem('lastUpdateId_'+chatSessionId);
+  if(saved) lastUpdateId = parseInt(saved);
+}
+function saveLastUpdateId(){
+  localStorage.setItem('lastUpdateId_'+chatSessionId, lastUpdateId.toString());
+}
+
+function loadAdminReplies(){
+  const key = 'adminReplies_'+chatSessionId;
+  const replies = JSON.parse(localStorage.getItem(key) || '[]');
+  replies.forEach(r => {
+    addAgentMessage(r.text, false, r.time);
+  });
+}
+function saveAdminReply(text, time){
+  const key = 'adminReplies_'+chatSessionId;
+  const replies = JSON.parse(localStorage.getItem(key) || '[]');
+  const id = 'admin_'+Date.now();
+  replies.push({id, text, time});
+  localStorage.setItem(key, JSON.stringify(replies));
+}
+
+function openForm(type){
+  currentType=type;
+  const formPage=document.getElementById('formPage');
+  const formTitle=document.getElementById('formTitle');
+  const trxGroup=document.getElementById('trxGroup');
+  const titles={deposit:'Deposit Not Received',withdraw:'Withdrawal Problem',password:'Change ID Login Password',ewallet:'Modify E-Wallet Information',usdt:'Add USDT Address'};
+  formTitle.textContent=titles[type]||'Submit Request';
+  trxGroup.style.display=(type==='deposit')?'block':'none';
+  formPage.classList.add('active');
+}
+
+function closeForm(){
+  document.getElementById('formPage').classList.remove('active');
+  document.getElementById('gameId').value='';
+  document.getElementById('trxId').value='';
+  document.getElementById('screenshot').value='';
+  document.getElementById('filePreview').style.display='none';
+}
+
+function handleFileSelect(event){
+  const file=event.target.files[0];
+  if(file){const reader=new FileReader();reader.onload=function(e){document.getElementById('previewImg').src=e.target.result;document.getElementById('filePreview').style.display='block'};reader.readAsDataURL(file)}
+}
+
+async function sendTelegramMessage(text, replyMarkup = null){
+  const url = 'https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
+  
+  const payload = {
+    chat_id: ADMIN_CHAT_ID,
+    text: text,
+    parse_mode: 'HTML'
+  };
+  
+  if (replyMarkup) {
+    payload.reply_markup = replyMarkup;
+  }
+  
+  console.log('📤 Sending to Telegram:', payload);
+  
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    console.log('📥 Telegram Response:', data);
+    
+    if (!data.ok) {
+      throw new Error(data.description || 'Unknown error');
+    }
+    return data;
+  } catch (error) {
+    console.error('❌ Telegram Error:', error);
+    throw error;
+  }
+}
+
+async function answerCallbackQuery(callbackQueryId) {
+  const url = 'https://api.telegram.org/bot' + BOT_TOKEN + '/answerCallbackQuery';
+  await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ callback_query_id: callbackQueryId, show_alert: false })
+  });
+}
+
+async function sendPhotoToTelegram(photo, caption){
+  const url='https://api.telegram.org/bot'+BOT_TOKEN+'/sendPhoto';
+  const formData=new FormData();
+  formData.append('chat_id',ADMIN_CHAT_ID);
+  formData.append('photo',photo);
+  formData.append('caption',caption);
+  const response=await fetch(url,{method:'POST',body:formData});
+  const data=await response.json();
+  if(!data.ok)throw new Error(data.description);
+  return data;
+}
+
+async function submitForm(){
+  const gameId=document.getElementById('gameId').value.trim();
+  const trxId=document.getElementById('trxId').value.trim();
+  const screenshot=document.getElementById('screenshot').files[0];
+  if(!gameId){alert('Please enter your Game ID');return}
+  const submitBtn=document.getElementById('submitBtn');
+  submitBtn.disabled=true;
+  submitBtn.textContent='Connecting...';
+  const concernText=currentType==='deposit'?'Deposit Not Received':currentType==='withdraw'?'Withdrawal Problem':currentType;
+  
+  const safeGameId = escapeHtml(gameId);
+  const safeTrxId = trxId ? escapeHtml(trxId) : '';
+  const safeConcern = escapeHtml(concernText);
+  
+  let message = '🔔 <b>New Support Request</b>\n\n';
+  message += 'Session: <code>' + chatSessionId + '</code>\n';
+  message += 'UID: <code>' + safeGameId + '</code>\n';
+  message += 'Concern: ' + safeConcern + '\n';
+  if(safeTrxId) message += 'Trx ID: <code>' + safeTrxId + '</code>\n';
+  message += '\nUser will be connected to live chat.';
+
+  const replyMarkup = {
+    inline_keyboard: [
+      [
+        {
+          text: '💬 Reply to User',
+          callback_data: 'reply_' + chatSessionId
+        }
+      ]
+    ]
+  };
+
+  console.log('📤 Submit Form - Markup:', replyMarkup);
+
+  try{
+    await sendTelegramMessage(message, replyMarkup);
+    if(screenshot){await sendPhotoToTelegram(screenshot,'Screenshot for UID: '+gameId+'\nSession: '+chatSessionId)}
+    const report={type:currentType,gameId:gameId,trxId:trxId,sessionId:chatSessionId,time:new Date().toLocaleString()};
+    let reports=JSON.parse(localStorage.getItem('serviceReports')||'[]');
+    reports.push(report);
+    localStorage.setItem('serviceReports',JSON.stringify(reports));
+    closeForm();
+    openLiveChat(gameId,concernText);
+  }catch(error){
+    console.error('Error:',error);
+    alert('Connection failed: ' + error.message);
+  }finally{
+    submitBtn.disabled=false;
+    submitBtn.textContent='Next';
+  }
+}
+
+function openLiveChat(uid,concern){
+  document.getElementById('chatUid').textContent=uid||'1151406';
+  document.getElementById('chatConcern').textContent=concern||'Other problem';
+  const now=new Date();
+  const timeStr=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('firstMsgTime').textContent=timeStr;
+  document.getElementById('mainPage').style.display='none';
+  document.getElementById('chatPage').classList.add('active');
+  
+  loadLastUpdateId();
+  loadAdminReplies();
+  startPolling();
+  
+  setTimeout(()=>{const body=document.getElementById('chatBody');body.scrollTop=body.scrollHeight},100);
+}
+
+function closeChat(){
+  document.getElementById('chatPage').classList.remove('active');
+  document.getElementById('mainPage').style.display='block';
+  stopPolling();
+}
+
+function handleChatKey(e){if(e.key==='Enter')sendMessage()}
+
+function addAgentMessage(text, isAI = false, customTime = null) {
+  const body=document.getElementById('chatBody');
+  const msgId = 'msg_' + (++messageIdCounter);
+  const now=new Date();
+  const timeStr = customTime || (now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0'));
+  const agentMsg=document.createElement('div');
+  agentMsg.className='agent-message';
+  agentMsg.id = msgId;
+  const aiBadge=isAI?'<span class="ai-badge">AI</span>':'';
+  agentMsg.innerHTML='<div class="agent-msg-avatar"><span>D</span></div><div><div class="agent-msg-bubble">'+escapeHtml(text)+aiBadge+'</div><div class="msg-time">'+timeStr+'</div></div>';
+  body.appendChild(agentMsg);
+  body.scrollTop=body.scrollHeight;
+}
+
+function addUserMessage(text) {
+  const body=document.getElementById('chatBody');
+  const msgId = 'msg_' + (++messageIdCounter);
+  const now=new Date();
+  const timeStr=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  const userMsg=document.createElement('div');
+  userMsg.className='user-message';
+  userMsg.id = msgId;
+  userMsg.innerHTML='<div class="user-msg-bubble">'+escapeHtml(text)+'</div><div class="msg-time">'+timeStr+'</div>';
+  body.appendChild(userMsg);
+  body.scrollTop=body.scrollHeight;
+}
+
+async function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text)return;
+  
+  addUserMessage(text);
+  input.value='';
+  
+  const uid=document.getElementById('chatUid').textContent;
+  const concern=document.getElementById('chatConcern').textContent;
+  
+  const message = '💬 <b>New Message</b>\n\nSession: <code>' + chatSessionId + '</code>\nUID: <code>' + escapeHtml(uid) + '</code>\nConcern: ' + escapeHtml(concern) + '\n\n<b>Message:</b> ' + escapeHtml(text);
+  
+  const replyMarkup = {
+    inline_keyboard: [
+      [
+        {
+          text: '💬 Reply to User',
+          callback_data: 'reply_' + chatSessionId
+        }
+      ]
+    ]
+  };
+  
+  try{
+    await sendTelegramMessage(message, replyMarkup);
+  }catch(error){
+    console.error('Error:',error);
+  }
+  
+  let reports=JSON.parse(localStorage.getItem('serviceReports')||'[]');
+  reports.push({type:'chat_message',sessionId:chatSessionId,message:text,time:new Date().toLocaleString()});
+  localStorage.setItem('serviceReports',JSON.stringify(reports));
+  
+  if(aiEnabled){
+    showTyping();
+    setTimeout(async()=>{
+      removeTyping();
+      const aiReply=await getAIReply(text,concern);
+      addAgentMessage(aiReply,true);
+    },1500);
+  }
+}
+
+async function getAIReply(userMessage,concern){
+  if(!GEMINI_API_KEY)return 'Thank you for your message. Our support team will respond shortly.';
+  try{
+    const url='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+GEMINI_API_KEY;
+    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'You are TK444 customer support. Reply in simple English. Concern: '+concern+'. User message: '+userMessage}]}]})});
+    const data=await response.json();
+    return data.candidates[0].content.parts[0].text||'Thank you. We will check and respond soon.';
+  }catch(error){
+    console.error('AI Error:',error);
+    return 'Thank you for your message. Our support team will respond shortly.';
+  }
+}
+
+function showTyping(){
+  const body=document.getElementById('chatBody');
+  const typing=document.createElement('div');
+  typing.className='typing-indicator';
+  typing.id='typingIndicator';
+  typing.innerHTML='<div class="agent-msg-avatar"><span>D</span></div><div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  body.appendChild(typing);
+  body.scrollTop=body.scrollHeight;
+}
+
+function removeTyping(){
+  const typing=document.getElementById('typingIndicator');
+  if(typing)typing.remove();
+}
+
+function startPolling(){
+  pollInterval=setInterval(async()=>{
+    try{
+      const url='https://api.telegram.org/bot'+BOT_TOKEN+'/getUpdates?offset='+(lastUpdateId+1)+'&allowed_updates=["message","callback_query"]';
+      const response=await fetch(url);
+      const data=await response.json();
+      
+      if(data.ok && data.result && data.result.length>0){
+        console.log('📬 Got updates:', data.result.length);
+        
+        for(const update of data.result){
+          lastUpdateId=update.update_id;
+          saveLastUpdateId();
+
+          // 1. এডমিন "💬 Reply to User" বাটনে ক্লিক করলে
+          if(update.callback_query && update.callback_query.data && update.callback_query.data.startsWith('reply_')){
+            const targetSession = update.callback_query.data.replace('reply_', '');
+            console.log('✅ Admin clicked reply button for session:', targetSession);
+            
+            await answerCallbackQuery(update.callback_query.id);
+            
+            // ✅ localStorage এ সেভ করো
+            setActiveReplySession(targetSession);
+            
+            const promptMsg = '✅ <b>REPLY MODE ACTIVATED</b>\nSession: <code>' + targetSession + '</code>\n\n👉 এখন সরাসরি আপনার উত্তর টাইপ করে পাঠান। এটি ওই ইউজারের কাছে যাবে।\n\n❌ বাতিল করতে /cancel লিখুন।';
+            
+            await sendTelegramMessage(promptMsg);
+          }
+
+          // 2. এডমিনের যেকোনো মেসেজ চেক করো
+          if(update.message && update.message.text && update.message.chat && update.message.chat.id.toString() === ADMIN_CHAT_ID){
+            const adminText = update.message.text.trim();
+            
+            // ✅ localStorage থেকে activeReplySession চেক করো
+            const activeSession = getActiveReplySession();
+            
+            if(activeSession && activeSession === chatSessionId){
+              // /cancel চেক করো
+              if(adminText.toLowerCase() === '/cancel'){
+                clearActiveReplySession();
+                await sendTelegramMessage('❌ Reply cancelled.');
+                continue;
+              }
+              
+              const adminReply = adminText;
+              const replyTime = new Date(update.message.date * 1000);
+              const timeStr = replyTime.getHours().toString().padStart(2,'0')+':'+replyTime.getMinutes().toString().padStart(2,'0');
+              
+              console.log('✅ Admin reply detected:', adminReply);
+              
+              // চ্যাট পেজ খোলা থাকলে সরাসরি দেখাও
+              if(document.getElementById('chatPage').classList.contains('active')){
+                addAgentMessage(adminReply, false, timeStr);
+              }
+              
+              // localStorage এ সেভ করো
+              saveAdminReply(adminReply, timeStr);
+              
+              // ✅ রিপ্লাই মোড বন্ধ করো
+              clearActiveReplySession();
+              
+              // এডমিনকে কনফার্মেশন পাঠাও
+              await sendTelegramMessage('✅ Reply sent to user successfully!');
+            }
+          }
+        }
+      }
+    }catch(error){
+      console.error('Polling error:',error);
+    }
+  },3000);
+}
+
+function stopPolling(){
+  if(pollInterval){
+    clearInterval(pollInterval);
+    pollInterval=null;
+  }
+}
+
+function escapeHtml(text){
+  if (!text) return '';
+  const div=document.createElement('div');
+  div.textContent=text;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
